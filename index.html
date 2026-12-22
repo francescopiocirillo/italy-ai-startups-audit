@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Italy AI Startups Audit (2026) | Registry Explorer</title>
+  <meta name="description" content="Interactive explorer for all 11,536 registered Italian innovative startups audited for public homepage AI signals (InfoCamere snapshot, 21 Dec 2026).">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <div class="eyebrow">InfoCamere Registry Audit &middot; Snapshot 21 Dec 2026</div>
+      <h1>Italy's 11,536 Innovative Startups: Public AI Signal Explorer</h1>
+      <p class="lede">
+        Every company in Italy's official <em>Sezione Speciale Startup Innovative</em> registry, checked with a single static HTTP homepage fetch and classified under three nested AI definitions. Half of the registry has no readable static homepage; among the 5,843 that do, 40.9% mention AI (roughly 36% after 200-site manual validation).
+      </p>
+      <div class="header-links">
+        <a href="#explorer">Jump to table</a>
+        <a href="#methodology">Methodology &amp; limits</a>
+        <a href="https://github.com/francescopiocirillo/italy-ai-startups-audit" target="_blank" rel="noopener noreferrer">GitHub repository</a>
+        <a href="https://x.com/francescopio_c" target="_blank" rel="noopener noreferrer">@francescopio_c</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section aria-label="Headline metrics" class="kpi-section">
+      <div class="kpi-grid" id="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Registered Startups</div>
+          <div class="kpi-value">11,536</div>
+          <div class="kpi-sub">Unique firms in InfoCamere snapshot (21 Dec 2026)</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Readable Static Sites</div>
+          <div class="kpi-value">5,843 <span class="kpi-pct">50.7%</span></div>
+          <div class="kpi-sub">vs. 5,693 unreadable or missing (49.3%)</div>
+        </div>
+        <div class="kpi-card kpi-accent-b">
+          <div class="kpi-label">Def B: Broad AI Mention</div>
+          <div class="kpi-value">2,387 <span class="kpi-pct">40.9%</span></div>
+          <div class="kpi-sub">Of readable sites (20.7% total); ~2,100 adj. at 88% precision</div>
+        </div>
+        <div class="kpi-card kpi-accent-c">
+          <div class="kpi-label">Def C: Central Positioning</div>
+          <div class="kpi-value">1,207 <span class="kpi-pct">20.7%</span></div>
+          <div class="kpi-sub">AI term in &lt;title&gt;, meta description, or &lt;h1&gt;</div>
+        </div>
+        <div class="kpi-card kpi-accent-a">
+          <div class="kpi-label">Def A: Strict Branding</div>
+          <div class="kpi-value">480 <span class="kpi-pct">4.2%</span></div>
+          <div class="kpi-sub">AI in cleaned legal name or .ai domain</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">GenAI / LLM / Agents</div>
+          <div class="kpi-value">507 <span class="kpi-pct">8.7%</span></div>
+          <div class="kpi-sub">Of readable sites (21.2% of Def B)</div>
+        </div>
+      </div>
+
+      <div class="highlights-strip">
+        <div class="highlight-item">
+          <span class="highlight-kicker">2026 Cohort</span>
+          <span class="highlight-stat">49.5% Def B</span>
+          <span class="highlight-note">805 of 1,625 readable 2026 startups (up from 28.8% to 30.7% in 2019 to 2021)</span>
+        </div>
+        <div class="highlight-item">
+          <span class="highlight-kicker">Sector Split (ATECO)</span>
+          <span class="highlight-stat">K 62: 54.2% vs. N 72: 25.1%</span>
+          <span class="highlight-note">Software &amp; IT consulting leads; scientific R&amp;D is less than half as dense</span>
+        </div>
+        <div class="highlight-item">
+          <span class="highlight-kicker">Patent Paradox</span>
+          <span class="highlight-stat">31.7% vs. 43.0%</span>
+          <span class="highlight-note">Firms claiming patents/registered software mention AI less often than those without</span>
+        </div>
+      </div>
+    </section>
+
+    <section aria-label="Charts" class="charts-section">
+      <div class="charts-grid">
+        <article class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>AI Mention Share by Registration Cohort (2019 to 2026)</h2>
+              <p class="panel-sub">Share of readable static sites per cohort. Click any year point to filter the table.</p>
+            </div>
+            <div class="legend">
+              <span class="legend-item"><span class="swatch swatch-b"></span>Def B (Broad)</span>
+              <span class="legend-item"><span class="swatch swatch-c"></span>Def C (Central)</span>
+            </div>
+          </div>
+          <div class="chart-wrap" id="cohort-chart"></div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Top 10 Regions by AI Startups (Def B)</h2>
+              <p class="panel-sub">Volume of Def B firms (bar) and Def B share of readable sites (%). Click a region to filter.</p>
+            </div>
+          </div>
+          <div class="chart-wrap" id="region-chart"></div>
+        </article>
+      </div>
+    </section>
+
+    <section id="explorer" aria-label="Startup directory explorer" class="explorer-section">
+      <div class="panel">
+        <div class="explorer-head">
+          <div>
+            <h2>Registry Explorer</h2>
+            <p class="panel-sub">Search, filter, sort, and export public company records. Tax IDs (codice fiscale) are excluded.</p>
+          </div>
+          <div class="explorer-actions">
+            <button type="button" class="btn btn-secondary" id="reset-btn">Reset filters</button>
+            <button type="button" class="btn btn-primary" id="export-btn">Export filtered CSV</button>
+          </div>
+        </div>
+
+        <div class="filters-grid">
+          <div class="filter-field filter-search">
+            <label for="f-search">Search</label>
+            <input type="search" id="f-search" placeholder="Company name, comune, province, ATECO, domain...">
+          </div>
+          <div class="filter-field">
+            <label for="f-region">Region</label>
+            <select id="f-region"><option value="">All regions (20)</option></select>
+          </div>
+          <div class="filter-field">
+            <label for="f-ateco">ATECO Division</label>
+            <select id="f-ateco"><option value="">All ATECO divisions</option></select>
+          </div>
+          <div class="filter-field">
+            <label for="f-year">Cohort Year</label>
+            <select id="f-year"><option value="">All years</option></select>
+          </div>
+          <div class="filter-field">
+            <label for="f-ai">AI Classification / Status</label>
+            <select id="f-ai">
+              <option value="">All startups (11,536)</option>
+              <option value="def_b">Def B: Broad AI mention (2,387)</option>
+              <option value="def_c">Def C: Central positioning (1,207)</option>
+              <option value="def_a">Def A: Strict branding (480)</option>
+              <option value="genai">GenAI / LLM / AI agents (507)</option>
+              <option value="readable">Readable static sites (5,843)</option>
+              <option value="readable_no_ai">Readable, no AI mention (3,456)</option>
+              <option value="unreadable">Unreadable or no site (5,693)</option>
+            </select>
+          </div>
+          <div class="filter-field">
+            <label for="f-patent">Patents / Reg. Software</label>
+            <select id="f-patent">
+              <option value="">All</option>
+              <option value="yes">With patent / reg. software</option>
+              <option value="no">Without patent</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="status-bar" aria-live="polite">
+          <div id="results-summary">Loading dataset...</div>
+          <div id="active-chips" class="active-chips"></div>
+        </div>
+
+        <div class="table-wrap">
+          <table id="startups-table">
+            <thead>
+              <tr>
+                <th scope="col" data-sort="name" class="sortable">Company <span class="sort-ind"></span></th>
+                <th scope="col" data-sort="region" class="sortable">Location <span class="sort-ind"></span></th>
+                <th scope="col" data-sort="ateco" class="sortable">ATECO <span class="sort-ind"></span></th>
+                <th scope="col" data-sort="year" class="sortable num">Year <span class="sort-ind"></span></th>
+                <th scope="col" data-sort="status" class="sortable">Website &amp; Status <span class="sort-ind"></span></th>
+                <th scope="col" data-sort="ai" class="sortable">AI Signals <span class="sort-ind"></span></th>
+                <th scope="col" data-sort="patent" class="sortable">Patent <span class="sort-ind"></span></th>
+              </tr>
+            </thead>
+            <tbody id="table-body">
+              <tr><td colspan="7" class="empty-cell">Loading 11,536 startups...</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="pagination-bar" id="pagination-bar">
+          <div class="page-info" id="page-info"></div>
+          <div class="page-controls">
+            <button type="button" class="btn btn-secondary btn-sm" id="pg-first">First</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="pg-prev">Previous</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="pg-next">Next</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="pg-last">Last</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="methodology" aria-label="Methodology and limitations" class="method-section">
+      <div class="panel">
+        <h2>Methodology and Limitations</h2>
+        <div class="method-grid">
+          <div>
+            <h3>Source Snapshot and Coverage</h3>
+            <p>
+              Built from the official InfoCamere / Registro Imprese weekly export (<code>startup_21122026.csv</code>, dated 21 December 2026). Deduplicating one provincial seat transfer leaves <strong>11,536</strong> unique innovative startups.
+            </p>
+            <p>
+              Each listed public root URL was fetched once via ordinary static HTTP GET respecting <code>robots.txt</code> (5s connect, 8s read timeout, no browser automation or paywall bypass). That yielded <strong>5,843 readable static homepages (50.7%)</strong> with at least 25 visible words, and <strong>5,693 unreadable or missing sites (49.3%)</strong>: 2,277 unreachable, 1,860 with no valid site, 1,182 empty or JS-only shells, 356 parked/placeholder domains, and 18 social or portal-only links.
+            </p>
+          </div>
+          <div>
+            <h3>Nested AI Definitions and Validation</h3>
+            <ul>
+              <li><strong>Def A (480):</strong> Explicit AI term in the cleaned legal name (after stripping statutory boilerplate) or a <code>.ai</code> domain.</li>
+              <li><strong>Def B (2,387):</strong> Explicit Italian or English AI/ML/DL/CV/NLP/LLM/agent term in readable homepage text. Lowercase Italian preposition <em>"ai"</em> was never matched, and guards excluded negations and ISO country codes.</li>
+              <li><strong>Def C (1,207):</strong> Explicit AI term in the HTML <code>&lt;title&gt;</code>, meta description, or main <code>&lt;h1&gt;</code>.</li>
+              <li><strong>GenAI / LLM (507):</strong> Subset of Def B mentioning LLMs, generative AI, ChatGPT/OpenAI/GPT, AI agents, or agentic tooling.</li>
+            </ul>
+            <p>
+              Two disjoint seeded manual validation rounds (200 sites total: 100 AI, 100 non-AI) measured <strong>88% precision</strong> on Def B in Round 2 (6% strict false positives, 6% incidental mentions; 100% recall on non-AI), giving a precision-adjusted estimate of <strong>~2,100 startups</strong> (~36% of readable sites, ~18% of the full registry).
+            </p>
+          </div>
+        </div>
+        <div class="caveat-box">
+          <strong>Limits and Privacy:</strong> Static HTML cannot inspect client-side JavaScript apps (1,182 JS-only shells) or unreachable sites (2,277). More importantly, a homepage mention proves neither real AI engineering nor its absence. This public explorer includes only company-level registry fields and omits tax IDs (<em>codice fiscale</em>) and all personal contact details.
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>Data: InfoCamere / Registro Imprese (21 Dec 2026) &middot; MIT License</div>
+      <div class="footer-links">
+        <a href="https://github.com/francescopiocirillo/italy-ai-startups-audit" target="_blank" rel="noopener noreferrer">Source on GitHub</a>
+        <a href="https://x.com/francescopio_c" target="_blank" rel="noopener noreferrer">Francesco Pio Cirillo (@francescopio_c)</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>
