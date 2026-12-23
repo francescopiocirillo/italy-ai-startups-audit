@@ -4,16 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Italy AI Startups Audit (2026) | Registry Explorer</title>
-  <meta name="description" content="Interactive explorer for all 11,536 registered Italian innovative startups audited for public homepage AI signals (InfoCamere snapshot, 21 Dec 2026).">
+  <meta name="description" content="Interactive explorer for all 11,536 registered Italian innovative startups audited via a two-pass static HTTP + headless Chromium pipeline (InfoCamere snapshot, 21 Dec 2026).">
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
   <header class="site-header">
     <div class="container">
-      <div class="eyebrow">InfoCamere Registry Audit &middot; Snapshot 21 Dec 2026</div>
-      <h1>Italy's 11,536 Innovative Startups: Public AI Signal Explorer</h1>
+      <div class="eyebrow">InfoCamere Registry Audit (v2 Two-Pass) &middot; Snapshot 21 Dec 2026</div>
+      <h1>How Many of Italy's 11,536 Innovative Startups Talk About AI?</h1>
       <p class="lede">
-        Every company in Italy's official <em>Sezione Speciale Startup Innovative</em> registry, checked with a single static HTTP homepage fetch and classified under three nested AI definitions. Half of the registry has no readable static homepage; among the 5,843 that do, 40.9% mention AI (roughly 36% after 200-site manual validation).
+        Every company in Italy's official <em>Sezione Speciale Startup Innovative</em> registry, checked across two passes (static HTTP GET plus headless Chromium rendering for JavaScript apps and retryable failures), with access-controlled sites separated from dead or parked ones. Among the 6,430 readable homepages (55.7%), 42.1% mention AI (~37.3% after manual validation), rising to 51.1% in the 2026 cohort.
       </p>
       <div class="header-links">
         <a href="#explorer">Jump to table</a>
@@ -32,48 +32,79 @@
           <div class="kpi-value">11,536</div>
           <div class="kpi-sub">Unique firms in InfoCamere snapshot (21 Dec 2026)</div>
         </div>
-        <div class="kpi-card">
-          <div class="kpi-label">Readable Static Sites</div>
-          <div class="kpi-value">5,843 <span class="kpi-pct">50.7%</span></div>
-          <div class="kpi-sub">vs. 5,693 unreadable or missing (49.3%)</div>
+        <div class="kpi-card kpi-accent-read">
+          <div class="kpi-label">Readable Homepages</div>
+          <div class="kpi-value">6,430 <span class="kpi-pct">55.7%</span></div>
+          <div class="kpi-sub">5,705 static HTML + 725 browser-rendered (681 JS + 44 retries)</div>
         </div>
         <div class="kpi-card kpi-accent-b">
           <div class="kpi-label">Def B: Broad AI Mention</div>
-          <div class="kpi-value">2,387 <span class="kpi-pct">40.9%</span></div>
-          <div class="kpi-sub">Of readable sites (20.7% total); ~2,100 adj. at 88% precision</div>
+          <div class="kpi-value">2,710 <span class="kpi-pct">42.1%</span></div>
+          <div class="kpi-sub">Of readable (23.5% total); ~2,400 adj. (37.3% of readable)</div>
         </div>
         <div class="kpi-card kpi-accent-c">
           <div class="kpi-label">Def C: Central Positioning</div>
-          <div class="kpi-value">1,207 <span class="kpi-pct">20.7%</span></div>
-          <div class="kpi-sub">AI term in &lt;title&gt;, meta description, or &lt;h1&gt;</div>
+          <div class="kpi-value">1,380 <span class="kpi-pct">21.5%</span></div>
+          <div class="kpi-sub">Of readable (12.0% total): AI in &lt;title&gt;, meta, or &lt;h1&gt;</div>
         </div>
         <div class="kpi-card kpi-accent-a">
           <div class="kpi-label">Def A: Strict Branding</div>
           <div class="kpi-value">480 <span class="kpi-pct">4.2%</span></div>
-          <div class="kpi-sub">AI in cleaned legal name or .ai domain</div>
+          <div class="kpi-sub">AI in cleaned legal name or .ai domain (2,871 Def A or B)</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-label">GenAI / LLM / Agents</div>
-          <div class="kpi-value">507 <span class="kpi-pct">8.7%</span></div>
-          <div class="kpi-sub">Of readable sites (21.2% of Def B)</div>
+          <div class="kpi-value">576 <span class="kpi-pct">9.0%</span></div>
+          <div class="kpi-sub">Of readable homepages (21.3% of Def B)</div>
+        </div>
+      </div>
+
+      <div class="buckets-strip" aria-label="Registry reachability buckets">
+        <div class="bucket-card bucket-readable">
+          <div class="bucket-top">
+            <span class="bucket-name">1. Readable homepage</span>
+            <span class="bucket-val">6,430 (55.7%)</span>
+          </div>
+          <div class="bucket-detail">5,705 static HTML + 681 JS-rendered + 44 recovered on retry</div>
+        </div>
+        <div class="bucket-card bucket-nourl">
+          <div class="bucket-top">
+            <span class="bucket-name">2. No website listed</span>
+            <span class="bucket-val">1,878 (16.3%)</span>
+          </div>
+          <div class="bucket-detail">1,860 blank/placeholder entries + 18 social/registry-only links</div>
+        </div>
+        <div class="bucket-card bucket-dead">
+          <div class="bucket-top">
+            <span class="bucket-name">3. Dead, parked or empty</span>
+            <span class="bucket-val">2,668 (23.1%)</span>
+          </div>
+          <div class="bucket-detail">980 non-resolving DNS, 890 parked, 267 empty after JS, 531 HTTP/TLS/conn errors</div>
+        </div>
+        <div class="bucket-card bucket-unverifiable">
+          <div class="bucket-top">
+            <span class="bucket-name">4. Unverifiable (access controls)</span>
+            <span class="bucket-val">560 (4.9%)</span>
+          </div>
+          <div class="bucket-detail">353 HTTP 403, 107 WAF/bot checks, 77 robots.txt, 8 HTTP 401, 8 HTTP 429, 7 login walls</div>
         </div>
       </div>
 
       <div class="highlights-strip">
         <div class="highlight-item">
           <span class="highlight-kicker">2026 Cohort</span>
-          <span class="highlight-stat">49.5% Def B</span>
-          <span class="highlight-note">805 of 1,625 readable 2026 startups (up from 28.8% to 30.7% in 2019 to 2021)</span>
+          <span class="highlight-stat">51.1% Def B &middot; 29.4% Def C</span>
+          <span class="highlight-note">928 of 1,815 readable 2026 startups mention AI (6.7% Def A across full 2026 cohort)</span>
         </div>
         <div class="highlight-item">
           <span class="highlight-kicker">Sector Split (ATECO)</span>
-          <span class="highlight-stat">K 62: 54.2% vs. N 72: 25.1%</span>
-          <span class="highlight-note">Software &amp; IT consulting leads; scientific R&amp;D is less than half as dense</span>
+          <span class="highlight-stat">K 62: 55.3% vs. N 72: 26.5%</span>
+          <span class="highlight-note">Software &amp; IT consulting (3,610 readable, 31.7% Def C) vs. Scientific R&amp;D (901 readable, 8.4% Def C)</span>
         </div>
         <div class="highlight-item">
           <span class="highlight-kicker">Patent Paradox</span>
-          <span class="highlight-stat">31.7% vs. 43.0%</span>
-          <span class="highlight-note">Firms claiming patents/registered software mention AI less often than those without</span>
+          <span class="highlight-stat">32.9% vs. 44.3%</span>
+          <span class="highlight-note">Startups claiming patents/registered software mention AI less often than those without</span>
         </div>
       </div>
     </section>
@@ -84,7 +115,7 @@
           <div class="panel-header">
             <div>
               <h2>AI Mention Share by Registration Cohort (2019 to 2026)</h2>
-              <p class="panel-sub">Share of readable static sites per cohort. Click any year point to filter the table.</p>
+              <p class="panel-sub">Share of readable homepages per cohort. Click any year point to filter the table.</p>
             </div>
             <div class="legend">
               <span class="legend-item"><span class="swatch swatch-b"></span>Def B (Broad)</span>
@@ -137,16 +168,25 @@
             <select id="f-year"><option value="">All years</option></select>
           </div>
           <div class="filter-field">
-            <label for="f-ai">AI Classification / Status</label>
+            <label for="f-ai">Status / AI Classification</label>
             <select id="f-ai">
               <option value="">All startups (11,536)</option>
-              <option value="def_b">Def B: Broad AI mention (2,387)</option>
-              <option value="def_c">Def C: Central positioning (1,207)</option>
-              <option value="def_a">Def A: Strict branding (480)</option>
-              <option value="genai">GenAI / LLM / AI agents (507)</option>
-              <option value="readable">Readable static sites (5,843)</option>
-              <option value="readable_no_ai">Readable, no AI mention (3,456)</option>
-              <option value="unreadable">Unreadable or no site (5,693)</option>
+              <optgroup label="AI Signals">
+                <option value="def_b">Def B: Broad AI mention (2,710)</option>
+                <option value="def_c">Def C: Central positioning (1,380)</option>
+                <option value="def_a">Def A: Strict branding (480)</option>
+                <option value="def_a_or_b">Def A or B: Any AI signal (2,871)</option>
+                <option value="genai">GenAI / LLM / AI agents (576)</option>
+              </optgroup>
+              <optgroup label="Reachability Buckets">
+                <option value="readable">Readable homepage (6,430)</option>
+                <option value="readable_static">Readable: Static HTML (5,705)</option>
+                <option value="readable_browser">Readable: Browser-rendered (725)</option>
+                <option value="readable_no_ai">Readable, no AI mention (3,720)</option>
+                <option value="no_url">No website listed (1,878)</option>
+                <option value="dead_parked_empty">Dead, parked or empty (2,668)</option>
+                <option value="unverifiable">Unverifiable: access controls (560)</option>
+              </optgroup>
             </select>
           </div>
           <div class="filter-field">
@@ -200,29 +240,32 @@
         <h2>Methodology and Limitations</h2>
         <div class="method-grid">
           <div>
-            <h3>Source Snapshot and Coverage</h3>
+            <h3>Two-Pass Pipeline and 4-Bucket Separation</h3>
             <p>
               Built from the official InfoCamere / Registro Imprese weekly export (<code>startup_21122026.csv</code>, dated 21 December 2026). Deduplicating one provincial seat transfer leaves <strong>11,536</strong> unique innovative startups.
             </p>
             <p>
-              Each listed public root URL was fetched once via ordinary static HTTP GET respecting <code>robots.txt</code> (5s connect, 8s read timeout, no browser automation or paywall bypass). That yielded <strong>5,843 readable static homepages (50.7%)</strong> with at least 25 visible words, and <strong>5,693 unreadable or missing sites (49.3%)</strong>: 2,277 unreachable, 1,860 with no valid site, 1,182 empty or JS-only shells, 356 parked/placeholder domains, and 18 social or portal-only links.
+              <strong>Pass 1 (static HTTP):</strong> one ordinary HTTP GET per listed root URL respecting <code>robots.txt</code> (5s connect, 8s read timeout). <strong>Pass 2 (headless Chromium):</strong> 2,755 pages (all 1,182 empty/JS shells plus 1,573 timeouts, connection errors, and server errors), re-checking <code>robots.txt</code> before each render with 15s load + network settle (plus a slower 30s re-render on 711 still-empty/failing pages). This yielded <strong>6,430 readable homepages (55.7%)</strong>: 5,705 static HTML + 725 browser-rendered (681 JS apps + 44 retries).
+            </p>
+            <p>
+              Failed domains were verified against public DNS over HTTPS so only nonexistent domains count as non-resolving. Access-controlled sites (HTTP 401/403/429, <code>robots.txt</code> blocks, WAF/bot challenges, login walls: <strong>560 / 4.9%</strong>) are kept strictly separate from dead, parked, or empty sites (<strong>2,668 / 23.1%</strong>) and entries with no website listed (<strong>1,878 / 16.3%</strong>), with zero stealth bypass or challenge solving.
             </p>
           </div>
           <div>
-            <h3>Nested AI Definitions and Validation</h3>
+            <h3>Nested AI Definitions and Manual Validation</h3>
             <ul>
               <li><strong>Def A (480):</strong> Explicit AI term in the cleaned legal name (after stripping statutory boilerplate) or a <code>.ai</code> domain.</li>
-              <li><strong>Def B (2,387):</strong> Explicit Italian or English AI/ML/DL/CV/NLP/LLM/agent term in readable homepage text. Lowercase Italian preposition <em>"ai"</em> was never matched, and guards excluded negations and ISO country codes.</li>
-              <li><strong>Def C (1,207):</strong> Explicit AI term in the HTML <code>&lt;title&gt;</code>, meta description, or main <code>&lt;h1&gt;</code>.</li>
-              <li><strong>GenAI / LLM (507):</strong> Subset of Def B mentioning LLMs, generative AI, ChatGPT/OpenAI/GPT, AI agents, or agentic tooling.</li>
+              <li><strong>Def B (2,710):</strong> Explicit Italian or English AI/ML/DL/CV/NLP/LLM/agent term in readable homepage text. Lowercase Italian preposition <em>"ai"</em> never matches; guards exclude all-caps prepositions, negations, ISO country lists, and AI-image disclaimers.</li>
+              <li><strong>Def C (1,380):</strong> Explicit AI term in the HTML <code>&lt;title&gt;</code>, meta description, or main <code>&lt;h1&gt;</code>.</li>
+              <li><strong>GenAI / LLM (576):</strong> Subset of Def B mentioning LLMs, generative AI, ChatGPT/OpenAI/GPT, AI agents, or agentic tooling.</li>
             </ul>
             <p>
-              Two disjoint seeded manual validation rounds (200 sites total: 100 AI, 100 non-AI) measured <strong>88% precision</strong> on Def B in Round 2 (6% strict false positives, 6% incidental mentions; 100% recall on non-AI), giving a precision-adjusted estimate of <strong>~2,100 startups</strong> (~36% of readable sites, ~18% of the full registry).
+              Identical extraction and matching rules ran in both passes. Manual validation covered <strong>200 static sites</strong> (88.0% precision on Def B), <strong>60 browser-rendered AI pages</strong> (91.7% precision), and <strong>80 browser-rendered non-AI pages</strong> (0 missed explicit AI mentions). Combining both passes gives a precision-adjusted estimate of <strong>~2,400 startups</strong> (<strong>37.3%</strong> of readable homepages, 20.8% of the full registry).
             </p>
           </div>
         </div>
         <div class="caveat-box">
-          <strong>Limits and Privacy:</strong> Static HTML cannot inspect client-side JavaScript apps (1,182 JS-only shells) or unreachable sites (2,277). More importantly, a homepage mention proves neither real AI engineering nor its absence. This public explorer includes only company-level registry fields and omits tax IDs (<em>codice fiscale</em>) and all personal contact details.
+          <strong>Limits and Privacy:</strong> A homepage mention proves neither real AI engineering nor its absence. The 560 unverifiable access-controlled sites and 2,668 dead, parked, or empty entries may differ from readable ones, and statutory five-year exit rules shrink older cohorts. This public explorer includes only company-level registry fields and omits tax IDs (<em>codice fiscale</em>) and personal contact details.
         </div>
       </div>
     </section>
@@ -230,7 +273,7 @@
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <div>Data: InfoCamere / Registro Imprese (21 Dec 2026) &middot; MIT License</div>
+      <div>Data: InfoCamere / Registro Imprese (21 Dec 2026) &middot; Two-Pass Audit v2 &middot; MIT License</div>
       <div class="footer-links">
         <a href="https://github.com/francescopiocirillo/italy-ai-startups-audit" target="_blank" rel="noopener noreferrer">Source on GitHub</a>
         <a href="https://x.com/francescopio_c" target="_blank" rel="noopener noreferrer">Francesco Pio Cirillo (@francescopio_c)</a>

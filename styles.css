@@ -13,6 +13,7 @@
   --accent-c-soft: #f0fdfa;
   --accent-a: #b45309;
   --accent-a-soft: #fffbeb;
+  --accent-read: #047857;
   --accent-genai: #334155;
   --accent-genai-soft: #f1f5f9;
   --radius: 6px;
@@ -71,7 +72,7 @@ h1 {
 
 .lede {
   margin: 0 0 16px;
-  max-width: 82ch;
+  max-width: 84ch;
   color: var(--ink-secondary);
   font-size: 0.98rem;
 }
@@ -118,12 +119,13 @@ main {
   padding: 14px 15px;
 }
 
+.kpi-accent-read { border-top-color: var(--accent-read); }
 .kpi-accent-b { border-top-color: var(--accent-b); }
 .kpi-accent-c { border-top-color: var(--accent-c); }
 .kpi-accent-a { border-top-color: var(--accent-a); }
 
 .kpi-label {
-  font-size: 0.76rem;
+  font-size: 0.75rem;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -132,7 +134,7 @@ main {
 }
 
 .kpi-value {
-  font-size: 1.48rem;
+  font-size: 1.46rem;
   font-weight: 700;
   line-height: 1.15;
   font-variant-numeric: tabular-nums;
@@ -148,9 +150,58 @@ main {
 }
 
 .kpi-sub {
-  font-size: 0.78rem;
+  font-size: 0.77rem;
   color: var(--ink-secondary);
   line-height: 1.35;
+}
+
+/* 4-Bucket Reachability Strip */
+.buckets-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.bucket-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--border-strong);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+}
+
+.bucket-readable { border-left-color: #059669; }
+.bucket-nourl { border-left-color: #94a3b8; }
+.bucket-dead { border-left-color: #64748b; }
+.bucket-unverifiable { border-left-color: #d97706; }
+
+.bucket-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 3px;
+}
+
+.bucket-name {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.bucket-val {
+  font-size: 0.82rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.bucket-detail {
+  font-size: 0.75rem;
+  color: var(--ink-secondary);
+  line-height: 1.32;
 }
 
 .highlights-strip {
@@ -363,7 +414,7 @@ h3 {
 
 .filters-grid {
   display: grid;
-  grid-template-columns: 2fr 1fr 1.4fr 0.8fr 1.2fr 1fr;
+  grid-template-columns: 2fr 1fr 1.4fr 0.8fr 1.25fr 1fr;
   gap: 10px;
   margin-bottom: 14px;
 }
@@ -461,7 +512,7 @@ table {
   width: 100%;
   border-collapse: collapse;
   font-size: 0.85rem;
-  min-width: 860px;
+  min-width: 880px;
 }
 
 thead th {
@@ -572,10 +623,28 @@ tbody tr:hover {
   border-color: #a7f3d0;
 }
 
-.pill-unreadable {
+.pill-nourl {
+  background: #f8fafc;
+  color: #64748b;
+  border-color: #e2e8f0;
+}
+
+.pill-dead {
   background: #f1f5f9;
   color: #475569;
   border-color: #cbd5e1;
+}
+
+.pill-unverifiable {
+  background: #fffbeb;
+  color: #92400e;
+  border-color: #fde68a;
+}
+
+.sub-note {
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+  margin-left: 4px;
 }
 
 .badges {
@@ -704,6 +773,9 @@ tbody tr:hover {
   .kpi-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+  .buckets-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
   .charts-grid {
     grid-template-columns: 1fr;
   }
@@ -716,6 +788,7 @@ tbody tr:hover {
   .kpi-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+  .buckets-strip,
   .highlights-strip,
   .method-grid {
     grid-template-columns: 1fr;

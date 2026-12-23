@@ -2,13 +2,36 @@
   "use strict";
 
   const PAGE_SIZE = 50;
-  const STATUS_LABELS = {
-    readable: "Readable",
-    unreachable: "Unreachable",
-    no_site: "No site",
-    unreadable_js: "JS-only",
-    parked_placeholder: "Parked",
-    skipped_social: "Social/Portal",
+
+  const BUCKET_META = {
+    readable: { label: "Readable", cls: "pill-readable", order: 0 },
+    unverifiable: { label: "Unverifiable", cls: "pill-unverifiable", order: 1 },
+    dead_parked_empty: { label: "Dead / Parked", cls: "pill-dead", order: 2 },
+    no_url: { label: "No website", cls: "pill-nourl", order: 3 },
+  };
+
+  const SUB_LABELS = {
+    static_html: "Static HTML",
+    js_rendered: "JS-rendered",
+    rendered_on_retry: "Browser retry",
+    blank_or_placeholder: "Blank / placeholder",
+    social_or_registry_only: "Social / registry only",
+    domain_not_resolving: "DNS not resolving",
+    parked_placeholder: "Parked / placeholder",
+    empty_after_render: "Empty after JS",
+    connection_failed: "Connection failed",
+    ssl_error: "TLS/SSL error",
+    http_403: "HTTP 403",
+    http_404: "HTTP 404",
+    http_401: "HTTP 401",
+    http_429: "HTTP 429",
+    http_500: "HTTP 500",
+    http_502: "HTTP 502",
+    http_503: "HTTP 503",
+    waf_challenge: "WAF / bot check",
+    robots_disallowed: "robots.txt",
+    login_wall: "Login wall",
+    timeout: "Timeout",
   };
 
   const state = {
@@ -74,6 +97,11 @@
     return code + " - " + rest;
   }
 
+  function subStatusLabel(code) {
+    if (SUB_LABELS[code]) return SUB_LABELS[code];
+    return String(code || "").replace(/_/g, " ");
+  }
+
   function aiRank(rec) {
     return (rec.defC ? 8 : 0) + (rec.defB ? 4 : 0) + (rec.genai ? 2 : 0) + (rec.defA ? 1 : 0);
   }
@@ -81,13 +109,14 @@
   function unpackData(payload) {
     state.meta = payload.meta;
     state.dict = payload.dict;
-    const { regions, ateco, statuses } = payload.dict;
+    const { regions, ateco, buckets, sub_statuses } = payload.dict;
 
     state.records = payload.rows.map((r) => {
-      const flags = r[9];
+      const flags = r[10];
       const reg = regions[r[1]];
       const atecoDiv = ateco[r[5]];
-      const status = statuses[r[8]];
+      const bucket = buckets[r[8]];
+      const subStatus = sub_statuses[r[9]];
       const url = r[7];
       const host = displayHost(url);
       return {
@@ -100,15 +129,17 @@
         year: r[6],
         url,
         host,
-        status,
+        bucket,
+        subStatus,
         readable: (flags & 32) !== 0,
+        browserRendered: (flags & 64) !== 0,
         defA: (flags & 1) !== 0,
         defB: (flags & 2) !== 0,
         defC: (flags & 4) !== 0,
         genai: (flags & 8) !== 0,
         patent: (flags & 16) !== 0,
         searchText: (
-          r[0] + " " + r[3] + " " + r[2] + " " + reg + " " + r[4] + " " + atecoDiv + " " + host
+          r[0] + " " + r[3] + " " + r[2] + " " + reg + " " + r[4] + " " + atecoDiv + " " + host + " " + subStatus
         ).toLowerCase(),
       };
     });
@@ -315,10 +346,15 @@
         if (ai === "def_a" && !r.defA) return false;
         if (ai === "def_b" && !r.defB) return false;
         if (ai === "def_c" && !r.defC) return false;
+        if (ai === "def_a_or_b" && !(r.defA || r.defB)) return false;
         if (ai === "genai" && !r.genai) return false;
         if (ai === "readable" && !r.readable) return false;
+        if (ai === "readable_static" && !(r.readable && !r.browserRendered)) return false;
+        if (ai === "readable_browser" && !(r.readable && r.browserRendered)) return false;
         if (ai === "readable_no_ai" && (!r.readable || r.defB)) return false;
-        if (ai === "unreadable" && r.readable) return false;
+        if (ai === "no_url" && r.bucket !== "no_url") return false;
+        if (ai === "dead_parked_empty" && r.bucket !== "dead_parked_empty") return false;
+        if (ai === "unverifiable" && r.bucket !== "unverifiable") return false;
       }
       if (q && !r.searchText.includes(q)) return false;
       return true;
@@ -351,9 +387,12 @@
         case "year":
           cmp = a.year - b.year;
           break;
-        case "status":
-          cmp = (a.readable === b.readable ? a.status.localeCompare(b.status) : a.readable ? -1 : 1);
+        case "status": {
+          const oa = (BUCKET_META[a.bucket] || { order: 9 }).order;
+          const ob = (BUCKET_META[b.bucket] || { order: 9 }).order;
+          cmp = oa - ob || a.subStatus.localeCompare(b.subStatus);
           break;
+        }
         case "ai":
           cmp = aiRank(a) - aiRank(b);
           break;
@@ -428,7 +467,7 @@
 
     dom.resultsSummary.innerHTML =
       "<strong>" + fmtInt(total) + "</strong> matching startups &middot; " +
-      fmtInt(readableCnt) + " readable static sites &middot; " +
+      fmtInt(readableCnt) + " readable homepages &middot; " +
       fmtInt(defBCnt) + " Def B (" + fmtPct(defBCnt, readableCnt) + " of readable)";
 
     if (slice.length === 0) {
@@ -440,8 +479,8 @@
           const siteHtml = r.url
             ? '<a class="site-link" href="' + escHtml(r.url) + '" target="_blank" rel="noopener noreferrer">' + escHtml(r.host) + "</a><br>"
             : "";
-          const statusClass = r.readable ? "pill pill-readable" : "pill pill-unreadable";
-          const statusLabel = STATUS_LABELS[r.status] || r.status;
+          const bMeta = BUCKET_META[r.bucket] || { label: r.bucket, cls: "pill-dead" };
+          const subLbl = subStatusLabel(r.subStatus);
 
           const badges = [];
           if (r.defA) badges.push('<span class="pill badge-a">Def A</span>');
@@ -458,7 +497,7 @@
             '<td><div class="loc-main">' + escHtml(r.comune) + (r.pv ? " (" + escHtml(r.pv) + ")" : "") + '</div><div class="loc-sub">' + escHtml(r.region) + "</div></td>" +
             '<td><div class="ateco-code">' + escHtml(r.atecoCode || "-") + '</div><div class="ateco-label" title="' + escHtml(r.atecoDiv) + '">' + escHtml(shortAteco(r.atecoDiv)) + "</div></td>" +
             '<td class="num">' + (r.year || "-") + "</td>" +
-            "<td>" + siteHtml + '<span class="' + statusClass + '">' + escHtml(statusLabel) + "</span></td>" +
+            "<td>" + siteHtml + '<span class="pill ' + bMeta.cls + '">' + escHtml(bMeta.label) + '</span><span class="sub-note">' + escHtml(subLbl) + "</span></td>" +
             "<td>" + aiHtml + "</td>" +
             "<td>" + (r.patent ? "Yes" : "No") + "</td>" +
             "</tr>"
@@ -494,11 +533,13 @@
       "ateco_division",
       "cohort_year",
       "website_url",
-      "site_status",
-      "readable_static",
+      "status_bucket",
+      "sub_status",
+      "readable",
       "def_a",
       "def_b",
       "def_c",
+      "def_a_or_b",
       "genai_llm",
       "patent_or_reg_software",
     ];
@@ -515,11 +556,13 @@
           r.atecoDiv,
           r.year || "",
           r.url,
-          r.status,
+          r.bucket,
+          r.subStatus,
           r.readable ? "true" : "false",
           r.defA ? "true" : "false",
           r.defB ? "true" : "false",
           r.defC ? "true" : "false",
+          r.defA || r.defB ? "true" : "false",
           r.genai ? "true" : "false",
           r.patent ? "true" : "false",
         ]
@@ -532,7 +575,7 @@
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = "italy-ai-startups-filtered.csv";
+    a.download = "italy-ai-startups-v2-filtered.csv";
     document.body.appendChild(a);
     a.click();
     a.remove();
